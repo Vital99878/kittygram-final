@@ -19,14 +19,20 @@ services:
       - media:/app/media
       - static:/app/collected_static
 
-
   frontend:
     build: ./frontend
     image: kittygram-frontend:local
-    ports:
-      - "8080:8000"
     volumes:
       - static:/static
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        rm -rf /static/frontend
+        mkdir -p /static/frontend
+        cp -a /app/build/. /static/frontend/
+
 
 
   gateway:
@@ -35,8 +41,10 @@ services:
     ports:
       - "8088:80"
     depends_on:
-      - frontend
-      - backend
+      backend:
+        condition: service_started
+      frontend:
+        condition: service_completed_successfully
     volumes:
       - media:/media:ro
       - static:/static:ro

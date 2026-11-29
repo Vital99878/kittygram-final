@@ -15,12 +15,19 @@ services:
       - postgres
     ports:
       - "8000:8000"
+    volumes:
+      - media:/app/media
+      - static:/app/collected_static
+
 
   frontend:
     build: ./frontend
     image: kittygram-frontend:local
     ports:
       - "8080:8000"
+    volumes:
+      - static:/static
+
 
   gateway:
     build: ./nginx
@@ -30,7 +37,12 @@ services:
     depends_on:
       - frontend
       - backend
+    volumes:
+      - media:/media:ro
+      - static:/static:ro
 
 volumes:
   pg_data:
+  media:
+  static:
 

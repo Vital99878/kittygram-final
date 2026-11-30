@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:13
+    env_file:
+      - .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  backend:
+    image: vitallihoy/kittygram_backend:latest
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    volumes:
+      - media:/app/media
+      - static:/app/collected_static
+
+  frontend:
+    image: vitallihoy/kittygram_frontend:latest
+    volumes:
+      - static:/static
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        rm -rf /static/frontend
+        mkdir -p /static/frontend
+        cp -a /app/build/. /static/frontend/
+
+  gateway:
+    image: vitallihoy/kittygram_gateway:latest
+    ports:
+      - "8088:80"
+    depends_on:
+      backend:
+        condition: service_started
+      frontend:
+        condition: service_completed_successfully
+    volumes:
+      - media:/media:ro
+      - static:/static:ro
+
+volumes:
+  pg_data:
+  media:
+  static:

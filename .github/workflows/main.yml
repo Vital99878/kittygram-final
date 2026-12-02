@@ -65,6 +65,7 @@ jobs:
 
 
 
+
   frontend-test:
     runs-on: ubuntu-latest
 
@@ -120,6 +121,7 @@ jobs:
             ${{ vars.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${{ github.sha }}
 
 
+
   deploy:
     needs: publish
     runs-on: ubuntu-latest
@@ -147,3 +149,21 @@ jobs:
           sudo -n docker compose -f docker-compose.production.yml exec -T backend python manage.py migrate --noinput </dev/null
           sudo -n docker compose -f docker-compose.production.yml exec -T backend python manage.py collectstatic --noinput </dev/null
           REMOTE
+
+
+  acceptance:
+    needs: deploy
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.9"
+
+      - name: Install acceptance test dependencies
+        run: python -m pip install pytest==6.2.4 requests PyYAML==6.0
+
+      - name: Run acceptance tests
+        run: python -m pytest tests/

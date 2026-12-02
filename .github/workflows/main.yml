@@ -59,6 +59,7 @@ jobs:
           python backend/manage.py check
           python backend/manage.py migrate --noinput
 
+
   frontend-test:
     runs-on: ubuntu-latest
 
@@ -112,3 +113,26 @@ jobs:
           tags: |
             ${{ vars.DOCKERHUB_USERNAME }}/${{ matrix.image }}:latest
             ${{ vars.DOCKERHUB_USERNAME }}/${{ matrix.image }}:${{ github.sha }}
+
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify SSH connection to production
+        env:
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_USER: ${{ vars.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/kittygram_deploy
+          chmod 600 ~/.ssh/kittygram_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/kittygram_deploy \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            "$SSH_USER@$SSH_HOST" whoami

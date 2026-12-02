@@ -139,4 +139,6 @@ jobs:
           cd ~/kittygram
           sudo -n docker compose -f docker-compose.production.yml pull
           sudo -n docker compose -f docker-compose.production.yml up -d
+          sudo -n docker compose -f docker-compose.production.yml exec -T backend python manage.py migrate --noinput
+          sudo -n docker compose -f docker-compose.production.yml exec -T backend python manage.py collectstatic --noinput
           REMOTE

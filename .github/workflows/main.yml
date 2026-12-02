@@ -120,7 +120,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Verify SSH connection to production
+      - name: Deploy containers on production
         env:
           SSH_HOST: ${{ vars.SSH_HOST }}
           SSH_USER: ${{ vars.SSH_USER }}
@@ -135,4 +135,8 @@ jobs:
           ssh -i ~/.ssh/kittygram_deploy \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
-            "$SSH_USER@$SSH_HOST" whoami
+            "$SSH_USER@$SSH_HOST" 'bash -se' <<'REMOTE'
+          cd ~/kittygram
+          sudo -n docker compose -f docker-compose.production.yml pull
+          sudo -n docker compose -f docker-compose.production.yml up -d
+          REMOTE

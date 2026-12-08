@@ -35,10 +35,12 @@ services:
         mkdir -p /static/frontend
         cp -a /app/build/. /static/frontend/
 
+
   gateway:
     image: vitallihoy/kittygram_gateway:latest
     ports:
       - "8088:80"
+      - "80:80"
     depends_on:
       backend:
         condition: service_started
